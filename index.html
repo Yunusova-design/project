@@ -28,6 +28,7 @@
       background: #fff;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
       transform-origin: center center;
+      flex-shrink: 0;
     }
     #controls {
       height: 50px;
@@ -36,6 +37,7 @@
       gap: 16px;
       color: #fff;
       font-size: 14px;
+      z-index: 10;
     }
     button {
       background: #333;
@@ -52,7 +54,7 @@
 </head>
 <body>
   <div id="stage">
-    <iframe id="slideFrame" src="Предзащита-1.xhtml"></iframe>
+    <iframe id="slideFrame" src="Предзащита-1.xhtml" scrolling="no"></iframe>
   </div>
   <div id="controls">
     <button id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
@@ -71,11 +73,25 @@
     function fitSlide() {
       try {
         const doc = frame.contentDocument || frame.contentWindow.document;
-        const w = doc.body.scrollWidth || 1024;
-        const h = doc.body.scrollHeight || 768;
+        const bodyStyle = window.getComputedStyle(doc.body);
+        let w = parseInt(bodyStyle.width) || 0;
+        let h = parseInt(bodyStyle.height) || 0;
+
+        if (w <= 300 || h <= 150) {
+          const container = doc.querySelector('div');
+          if (container) {
+            const cStyle = window.getComputedStyle(container);
+            w = parseInt(cStyle.width) || 1920;
+            h = parseInt(cStyle.height) || 1080;
+          } else {
+            w = 1920;
+            h = 1080;
+          }
+        }
+
         frame.style.width = w + 'px';
         frame.style.height = h + 'px';
-        const scale = Math.min((window.innerWidth - 40) / w, (window.innerHeight - 70) / h);
+        const scale = Math.min((window.innerWidth - 30) / w, (window.innerHeight - 65) / h);
         frame.style.transform = scale(${scale});
       } catch (e) {}
     }
