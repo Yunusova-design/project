@@ -10,6 +10,7 @@
       height: 100%;
       background: #111;
       overflow: hidden;
+      touch-action: none;
     }
     #stage {
       position: fixed;
@@ -62,6 +63,7 @@
     var stage = document.getElementById('stage');
     var frame = document.getElementById('slideFrame');
     var curtain = document.getElementById('curtain');
+    var touchStartX = 0;
 
     function fitStage() {
       var scale = Math.min(window.innerWidth / 842, window.innerHeight / 595);
@@ -79,12 +81,45 @@
     function prevSlide() { goTo(currentIndex - 1); }
     function nextSlide() { goTo(currentIndex + 1); }
 
+    function handleKeys(e) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    }
+
+    function handleClick(e, winWidth) {
+      if (e.target && e.target.closest && e.target.closest('a, button')) return;
+      if (e.clientX < winWidth * 0.3) {
+        prevSlide();
+      } else {
+        nextSlide();
+      }
+    }
+
+    function handleTouchStart(e) {
+      if (e.touches && e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+      }
+    }
+
+    function handleTouchEnd(e) {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      var diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX < 0) nextSlide();
+        else prevSlide();
+      }
+    }
+
     frame.onload = function() {
       try {
         var doc = frame.contentDocument || frame.contentWindow.document;
+        var win = frame.contentWindow;
         doc.documentElement.style.overflow = 'hidden';
         doc.body.style.overflow = 'hidden';
-        frame.contentWindow.onkeydown = handleKeys;
+        win.onkeydown = handleKeys;
+        doc.addEventListener('click', function(e) { handleClick(e, win.innerWidth); });
+        doc.addEventListener('touchstart', handleTouchStart, { passive: true });
+        doc.addEventListener('touchend', handleTouchEnd, { passive: true });
       } catch (e) {}
       requestAnimationFrame(function() {
         setTimeout(function() {
@@ -94,12 +129,10 @@
       });
     };
 
-    function handleKeys(e) {
-      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
-    }
-
     window.onkeydown = handleKeys;
+    document.addEventListener('click', function(e) { handleClick(e, window.innerWidth); });
+    document.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.onresize = fitStage;
     fitStage();
   </script>
