@@ -24,6 +24,8 @@
       height: calc(100vh - 50px);
     }
     iframe {
+      width: 842px;
+      height: 595px;
       border: none;
       background: #fff;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -64,36 +66,18 @@
 
   <script>
     const totalSlides = 10;
+    const slideW = 842;
+    const slideH = 595;
     let current = 1;
+
     const frame = document.getElementById('slideFrame');
     const counter = document.getElementById('counter');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
 
     function fitSlide() {
-      try {
-        const doc = frame.contentDocument || frame.contentWindow.document;
-        const bodyStyle = window.getComputedStyle(doc.body);
-        let w = parseInt(bodyStyle.width) || 0;
-        let h = parseInt(bodyStyle.height) || 0;
-
-        if (w <= 300 || h <= 150) {
-          const container = doc.querySelector('div');
-          if (container) {
-            const cStyle = window.getComputedStyle(container);
-            w = parseInt(cStyle.width) || 1920;
-            h = parseInt(cStyle.height) || 1080;
-          } else {
-            w = 1920;
-            h = 1080;
-          }
-        }
-
-        frame.style.width = w + 'px';
-        frame.style.height = h + 'px';
-        const scale = Math.min((window.innerWidth - 30) / w, (window.innerHeight - 65) / h);
-        frame.style.transform = scale(${scale});
-      } catch (e) {}
+      const scale = Math.min((window.innerWidth - 30) / slideW, (window.innerHeight - 65) / slideH);
+      frame.style.transform = scale(${scale});
     }
 
     function changeSlide(step) {
@@ -106,8 +90,9 @@
       nextBtn.disabled = current === totalSlides;
     }
 
-    frame.onload = fitSlide;
-    window.onresize = fitSlide;
+    window.addEventListener('resize', fitSlide);
+    fitSlide();
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
       if (e.key === 'ArrowLeft') changeSlide(-1);
