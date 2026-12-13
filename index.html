@@ -141,7 +141,7 @@
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
     }
-window.onkeydown = handleKeys;
+    window.onkeydown = handleKeys;
     window.onresize = fitStage;
     fitStage();
     document.getElementById('prevBtn').disabled = true;
