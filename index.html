@@ -20,6 +20,8 @@
       height: 100vh;
       border: none;
       background: #111;
+      opacity: 0;
+      transition: opacity 0.15s ease;
     }
     #controls {
       position: fixed;
@@ -100,7 +102,11 @@
     function goTo(idx) {
       if (idx < 0 || idx >= slides.length) return;
       currentIndex = idx;
-      document.getElementById('slideFrame').src = slides[currentIndex];
+      var frame = document.getElementById('slideFrame');
+      frame.style.opacity = '0';
+      setTimeout(function() {
+        frame.src = slides[currentIndex];
+      }, 80);
       document.getElementById('counter').textContent = (currentIndex + 1) + ' / ' + slides.length;
       document.getElementById('prevBtn').disabled = (currentIndex === 0);
       document.getElementById('nextBtn').disabled = (currentIndex === slides.length - 1);
@@ -111,8 +117,9 @@
 
     document.getElementById('slideFrame').onload = function() {
       fitSlide();
+      this.style.opacity = '1';
       try {
-        document.getElementById('slideFrame').contentWindow.onkeydown = handleKeys;
+        this.contentWindow.onkeydown = handleKeys;
       } catch (e) {}
     };
 
