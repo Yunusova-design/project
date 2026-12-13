@@ -6,62 +6,64 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #1a1a1a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      overflow: hidden;
-      font-family: sans-serif;
-    }
-    #stage {
-      position: relative;
+      background: #111;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100vw;
-      height: calc(100vh - 50px);
+      height: 100vh;
+      overflow: hidden;
+      font-family: sans-serif;
     }
     iframe {
       width: 842px;
       height: 595px;
       border: none;
       background: #fff;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
       transform-origin: center center;
       flex-shrink: 0;
     }
     #controls {
-      height: 50px;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      background: rgba(25, 25, 25, 0.75);
+      backdrop-filter: blur(6px);
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
       color: #fff;
       font-size: 14px;
-      z-index: 10;
+      z-index: 9999;
+      opacity: 0.35;
+      transition: opacity 0.25s;
     }
+    #controls:hover { opacity: 1; }
     button {
-      background: #333;
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
-      border: 1px solid #555;
-      padding: 6px 16px;
-      border-radius: 6px;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
       cursor: pointer;
       font-size: 14px;
     }
-    button:hover { background: #444; }
-    button:disabled { opacity: 0.4; cursor: default; }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
+    button:disabled { opacity: 0.3; cursor: default; }
   </style>
 </head>
 <body>
-  <div id="stage">
-    <iframe id="slideFrame" src="Предзащита-1.xhtml" scrolling="no"></iframe>
-  </div>
+  <iframe id="slideFrame" src="Предзащита-1.xhtml" scrolling="no"></iframe>
+
   <div id="controls">
-    <button id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
+    <button type="button" id="prevBtn">← Назад</button>
     <span id="counter">1 / 10</span>
-    <button id="nextBtn" onclick="changeSlide(1)">Вперёд →</button>
+    <button type="button" id="nextBtn">Вперёд →</button>
   </div>
 
   <script>
@@ -76,27 +78,41 @@
     const nextBtn = document.getElementById('nextBtn');
 
     function fitSlide() {
-      const scale = Math.min((window.innerWidth - 30) / slideW, (window.innerHeight - 65) / slideH);
+      const scale = Math.min(window.innerWidth / slideW, window.innerHeight / slideH);
       frame.style.transform = scale(${scale});
     }
 
-    function changeSlide(step) {
-      const next = current + step;
-      if (next < 1 || next > totalSlides) return;
-      current = next;
-      frame.src = Предзащита-${current}.xhtml;
+    function goToSlide(num) {
+      if (num < 1 || num > totalSlides) return;
+      current = num;
+      frame.src = encodeURI(Предзащита-${current}.xhtml);
       counter.textContent = ${current} / ${totalSlides};
-      prevBtn.disabled = current === 1;
-      nextBtn.disabled = current === totalSlides;
+      prevBtn.disabled = (current === 1);
+      nextBtn.disabled = (current === totalSlides);
     }
+
+    prevBtn.addEventListener('click', () => goToSlide(current - 1));
+    nextBtn.addEventListener('click', () => goToSlide(current + 1));
+
+    function handleKey(e) {
+      if (e.key === 'ArrowRight'  e.key === ' '  e.key === 'PageDown') {
+        e.preventDefault();
+        goToSlide(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(current - 1);
+      }
+    }
+
+    window.addEventListener('keydown', handleKey);
+    frame.addEventListener('load', () => {
+      try {
+        frame.contentWindow.addEventListener('keydown', handleKey);
+      } catch (err) {}
+    });
 
     window.addEventListener('resize', fitSlide);
     fitSlide();
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
-      if (e.key === 'ArrowLeft') changeSlide(-1);
-    });
     prevBtn.disabled = true;
   </script>
 </body>
