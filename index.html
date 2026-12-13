@@ -12,16 +12,31 @@
       overflow: hidden;
       font-family: sans-serif;
     }
-    #slideFrame {
+    #stage {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      border: none;
+      top: 50%;
+      left: 50%;
+      width: 842px;
+      height: 595px;
+      transform-origin: center center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
       background: #111;
-      opacity: 0;
-      transition: opacity 0.15s ease;
+    }
+    #slideFrame {
+      width: 842px;
+      height: 595px;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+    #curtain {
+      position: fixed;
+      inset: 0;
+      background: #111;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+      z-index: 100;
     }
     #controls {
       position: fixed;
@@ -53,7 +68,10 @@
   </style>
 </head>
 <body>
-  <iframe id="slideFrame" src="Предзащита-1.xhtml"></iframe>
+  <div id="stage">
+    <iframe id="slideFrame" src="Предзащита-1.xhtml" scrolling="no"></iframe>
+  </div>
+  <div id="curtain"></div>
 
   <div id="controls">
     <button type="button" id="prevBtn" onclick="prevSlide()">← Назад</button>
@@ -75,38 +93,21 @@
       "Предзащита-10.xhtml"
     ];
     var currentIndex = 0;
+    var stage = document.getElementById('stage');
+    var frame = document.getElementById('slideFrame');
+    var curtain = document.getElementById('curtain');
 
-    function fitSlide() {
-      var frame = document.getElementById('slideFrame');
-      try {
-        var doc = frame.contentDocument || frame.contentWindow.document;
-        if (!doc || !doc.body) return;
-
-        var slideW = 842;
-        var slideH = 595;
-        var scale = Math.min(window.innerWidth / slideW, window.innerHeight / slideH);
-        var offsetX = (window.innerWidth - slideW * scale) / 2;
-        var offsetY = (window.innerHeight - slideH * scale) / 2;
-
-        doc.documentElement.style.background = '#111';
-        doc.documentElement.style.overflow = 'hidden';
-        doc.body.style.margin = '0';
-        doc.body.style.width = slideW + 'px';
-        doc.body.style.height = slideH + 'px';
-        doc.body.style.overflow = 'hidden';
-        doc.body.style.transformOrigin = '0 0';
-        doc.body.style.transform = 'translate(' + offsetX + 'px, ' + offsetY + 'px) scale(' + scale + ')';
-      } catch (e) {}
+    function fitStage() {
+      var scale = Math.min(window.innerWidth / 842, window.innerHeight / 595);
+      stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
     }
 
     function goTo(idx) {
       if (idx < 0 || idx >= slides.length) return;
       currentIndex = idx;
-      var frame = document.getElementById('slideFrame');
-      frame.style.opacity = '0';
-      setTimeout(function() {
-        frame.src = slides[currentIndex];
-      }, 80);
+      curtain.style.transition = 'none';
+      curtain.style.opacity = '1';
+      frame.src = slides[currentIndex];
       document.getElementById('counter').textContent = (currentIndex + 1) + ' / ' + slides.length;
       document.getElementById('prevBtn').disabled = (currentIndex === 0);
       document.getElementById('nextBtn').disabled = (currentIndex === slides.length - 1);
@@ -115,12 +116,19 @@
     function prevSlide() { goTo(currentIndex - 1); }
     function nextSlide() { goTo(currentIndex + 1); }
 
-    document.getElementById('slideFrame').onload = function() {
-      fitSlide();
-      this.style.opacity = '1';
+    frame.onload = function() {
       try {
-        this.contentWindow.onkeydown = handleKeys;
+        var doc = frame.contentDocument || frame.contentWindow.document;
+        doc.documentElement.style.overflow = 'hidden';
+        doc.body.style.overflow = 'hidden';
+        frame.contentWindow.onkeydown = handleKeys;
       } catch (e) {}
+      requestAnimationFrame(function() {
+        setTimeout(function() {
+          curtain.style.transition = 'opacity 0.2s ease';
+          curtain.style.opacity = '0';
+        }, 60);
+      });
     };
 
     function handleKeys(e) {
@@ -129,7 +137,8 @@
     }
 
     window.onkeydown = handleKeys;
-    window.onresize = fitSlide;
+    window.onresize = fitStage;
+    fitStage();
     document.getElementById('prevBtn').disabled = true;
   </script>
 </body>
