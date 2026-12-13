@@ -54,13 +54,13 @@
   <iframe id="slideFrame" src="Предзащита-1.xhtml"></iframe>
 
   <div id="controls">
-    <button type="button" id="prevBtn">← Назад</button>
+    <button type="button" id="prevBtn" onclick="prevSlide()">← Назад</button>
     <span id="counter">1 / 10</span>
-    <button type="button" id="nextBtn">Вперёд →</button>
+    <button type="button" id="nextBtn" onclick="nextSlide()">Вперёд →</button>
   </div>
 
   <script>
-    const slides = [
+    var slides = [
       "Предзащита-1.xhtml",
       "Предзащита-2.xhtml",
       "Предзащита-3.xhtml",
@@ -72,77 +72,58 @@
       "Предзащита-9.xhtml",
       "Предзащита-10.xhtml"
     ];
+    var currentIndex = 0;
 
-    let index = 0;
-    const frame = document.getElementById('slideFrame');
-    const counter = document.getElementById('counter');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-
-    function updateUI() {
-      counter.textContent = (index + 1) + " / " + slides.length;
-      prevBtn.disabled = (index === 0);
-      nextBtn.disabled = (index === slides.length - 1);
-    }
-
-    function showSlide(newIndex) {
-      if (newIndex < 0 || newIndex >= slides.length) return;
-      index = newIndex;
-      frame.src = slides[index];
-      updateUI();
-    }
-
-    function scaleInsideFrame() {
+    function fitSlide() {
+      var frame = document.getElementById('slideFrame');
       try {
-        const doc = frame.contentDocument || frame.contentWindow.document;
+        var doc = frame.contentDocument || frame.contentWindow.document;
         if (!doc || !doc.body) return;
 
+        var slideW = 842;
+        var slideH = 595;
+        var scale = Math.min(window.innerWidth / slideW, window.innerHeight / slideH);
+        var offsetX = (window.innerWidth - slideW * scale) / 2;
+        var offsetY = (window.innerHeight - slideH * scale) / 2;
+
+        doc.documentElement.style.background = '#111';
         doc.documentElement.style.overflow = 'hidden';
         doc.body.style.margin = '0';
-        doc.body.style.background = '#111';
-        doc.body.style.display = 'flex';
-        doc.body.style.alignItems = 'center';
-        doc.body.style.justifyContent = 'center';
-        doc.body.style.width = '100vw';
-        doc.body.style.height = '100vh';
-
-        const container = doc.body.firstElementChild;
-        if (container) {
-          const rect = container.getBoundingClientRect();
-          const w = container.offsetWidth  rect.width  842;
-          const h = container.offsetHeight  rect.height  595;
-          const scale = Math.min(window.innerWidth / w, window.innerHeight / h);
-          container.style.position = 'relative';
-          container.style.transformOrigin = 'center center';
-          container.style.transform = 'scale(' + scale + ')';
-        }
+        doc.body.style.width = slideW + 'px';
+        doc.body.style.height = slideH + 'px';
+        doc.body.style.overflow = 'hidden';
+        doc.body.style.transformOrigin = '0 0';
+        doc.body.style.transform = 'translate(' + offsetX + 'px, ' + offsetY + 'px) scale(' + scale + ')';
       } catch (e) {}
     }
 
-    prevBtn.onclick = function() { showSlide(index - 1); };
-    nextBtn.onclick = function() { showSlide(index + 1); };
-
-    function onKey(e) {
-      if (e.key === 'ArrowRight'  e.key === ' '  e.key === 'PageDown') {
-        e.preventDefault();
-        showSlide(index + 1);
-      }
-      if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        e.preventDefault();
-        showSlide(index - 1);
-      }
+    function goTo(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      currentIndex = idx;
+      document.getElementById('slideFrame').src = slides[currentIndex];
+      document.getElementById('counter').textContent = (currentIndex + 1) + ' / ' + slides.length;
+      document.getElementById('prevBtn').disabled = (currentIndex === 0);
+      document.getElementById('nextBtn').disabled = (currentIndex === slides.length - 1);
     }
 
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', scaleInsideFrame);
-[13.12.2026 9:30] Евгения Юнусова: frame.onload = function() {
-      scaleInsideFrame();
+    function prevSlide() { goTo(currentIndex - 1); }
+    function nextSlide() { goTo(currentIndex + 1); }
+
+    document.getElementById('slideFrame').onload = function() {
+      fitSlide();
       try {
-        frame.contentWindow.addEventListener('keydown', onKey);
+        document.getElementById('slideFrame').contentWindow.onkeydown = handleKeys;
       } catch (e) {}
     };
 
-    updateUI();
+    function handleKeys(e) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    }
+
+    window.onkeydown = handleKeys;
+    window.onresize = fitSlide;
+    document.getElementById('prevBtn').disabled = true;
   </script>
 </body>
 </html>
