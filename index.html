@@ -38,27 +38,33 @@
       transition: opacity 0.2s ease;
       z-index: 100;
     }
-    #controls {
+    #hoverZone {
       position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+    }
+    #controls {
       display: flex;
       align-items: center;
       gap: 14px;
-      background: rgba(20, 20, 20, 0.45);
+      background: rgba(20, 20, 20, 0.75);
       backdrop-filter: blur(6px);
       padding: 8px 18px;
       border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
       font-size: 15px;
-      z-index: 999999;
-      opacity: 0.25;
+      opacity: 0;
       transition: opacity 0.25s ease;
     }
-    #controls:hover {
-      opacity: 0.95;
+    #hoverZone:hover #controls {
+      opacity: 1;
     }
     button {
       background: rgba(255, 255, 255, 0.15);
@@ -79,10 +85,12 @@
   </div>
   <div id="curtain"></div>
 
-  <div id="controls">
-    <button type="button" id="prevBtn" onclick="prevSlide()">← Назад</button>
-    <span id="counter">1 / 10</span>
-    <button type="button" id="nextBtn" onclick="nextSlide()">Вперёд →</button>
+  <div id="hoverZone">
+    <div id="controls">
+      <button type="button" id="prevBtn" onclick="prevSlide()">← Назад</button>
+      <span id="counter">1 / 10</span>
+      <button type="button" id="nextBtn" onclick="nextSlide()">Вперёд →</button>
+    </div>
   </div>
 
   <script>
@@ -136,11 +144,11 @@
         }, 60);
       });
     };
-
     function handleKeys(e) {
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
     }
+
     window.onkeydown = handleKeys;
     window.onresize = fitStage;
     fitStage();
