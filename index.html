@@ -10,7 +10,6 @@
       height: 100%;
       background: #111;
       overflow: hidden;
-      font-family: sans-serif;
     }
     #stage {
       position: fixed;
@@ -38,45 +37,6 @@
       transition: opacity 0.2s ease;
       z-index: 100;
     }
-    #hoverZone {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 80px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 999999;
-    }
-    #controls {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: rgba(20, 20, 20, 0.75);
-      backdrop-filter: blur(6px);
-      padding: 8px 18px;
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 15px;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    #hoverZone:hover #controls {
-      opacity: 1;
-    }
-    button {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border: none;
-      padding: 6px 16px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.35); }
-    button:disabled { opacity: 0.3; cursor: default; }
   </style>
 </head>
 <body>
@@ -84,14 +44,6 @@
     <iframe id="slideFrame" src="Предзащита-1.xhtml" scrolling="no"></iframe>
   </div>
   <div id="curtain"></div>
-
-  <div id="hoverZone">
-    <div id="controls">
-      <button type="button" id="prevBtn" onclick="prevSlide()">← Назад</button>
-      <span id="counter">1 / 10</span>
-      <button type="button" id="nextBtn" onclick="nextSlide()">Вперёд →</button>
-    </div>
-  </div>
 
   <script>
     var slides = [
@@ -122,9 +74,6 @@
       curtain.style.transition = 'none';
       curtain.style.opacity = '1';
       frame.src = slides[currentIndex];
-      document.getElementById('counter').textContent = (currentIndex + 1) + ' / ' + slides.length;
-      document.getElementById('prevBtn').disabled = (currentIndex === 0);
-      document.getElementById('nextBtn').disabled = (currentIndex === slides.length - 1);
     }
 
     function prevSlide() { goTo(currentIndex - 1); }
@@ -144,6 +93,7 @@
         }, 60);
       });
     };
+
     function handleKeys(e) {
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
@@ -152,7 +102,6 @@
     window.onkeydown = handleKeys;
     window.onresize = fitStage;
     fitStage();
-    document.getElementById('prevBtn').disabled = true;
   </script>
 </body>
 </html>
